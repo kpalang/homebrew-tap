@@ -1,0 +1,55 @@
+name: Update cask
+
+on:
+  schedule:
+    # Every day at 06:00 UTC.
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-cask
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Update cask to latest upstream release
+        run: ./scripts/update-cask.sh
+
+      - name: Detect changes
+        id: changes
+        run: |
+          if git diff --quiet -- Casks; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit updated cask
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          version=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/qdigidoc4.rb | head -n 1)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/qdigidoc4.rb
+          git commit -m "qdigidoc4 ${version}"
+
+      # Tap the (now committed) repository so the cask can be audited by
+      # name; brew audit rejects path arguments. The push below only happens
+      # if this audit passes.
+      - name: Audit cask
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          brew tap kpalang/tap "$GITHUB_WORKSPACE"
+          brew trust --cask kpalang/tap/qdigidoc4
+          brew audit --cask kpalang/tap/qdigidoc4
+
+      - name: Push
+        if: steps.changes.outputs.changed == 'true'
+        run: git push

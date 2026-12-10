@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  audit:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Tap this repository
+        run: brew tap kpalang/tap "$GITHUB_WORKSPACE"
+
+      - name: Audit all casks
+        run: |
+          for cask_file in Casks/*.rb; do
+            token=$(basename "$cask_file" .rb)
+            brew trust --cask "kpalang/tap/${token}"
+            brew audit --cask "kpalang/tap/${token}"
+          done
