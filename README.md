@@ -1,43 +1,35 @@
-# qdigidoc4-homebrew
+# kpalang/tap
 
-Homebrew tap for [DigiDoc4 Client](https://github.com/open-eid/DigiDoc4-Client),
-the Estonian digital signature application.
+A Homebrew tap for macOS software I want available via `brew`.
+
+## Casks
+
+| Cask | Description |
+| ---- | ----------- |
+| [`qdigidoc4`](Casks/qdigidoc4.rb) | [DigiDoc4 Client](https://github.com/open-eid/DigiDoc4-Client) — Estonian digital signature application |
 
 ## Install
 
-One-liner (Homebrew taps the repo automatically):
-
 ```sh
-brew install --cask kpalang/tap/qdigidoc4
+brew install --cask kpalang/tap/<cask>
 ```
 
-Or tap first, then install by its short name:
+Or tap first and install by short name:
 
 ```sh
 brew tap kpalang/tap
 brew install --cask qdigidoc4
 ```
 
-Note: `brew install --cask kpalang/tap` does not resolve — Homebrew's
-two-component `user/name` shorthand only works for formulae, so the cask must
-be spelled `kpalang/tap/qdigidoc4` in the one-liner.
-
-Requires macOS 14 (Sonoma) or newer. If your Homebrew refuses to load the
-cask from this (non-official) tap, trust it explicitly:
+If Homebrew refuses a cask from this (non-official) tap, trust it explicitly:
 
 ```sh
-brew trust --cask kpalang/tap/qdigidoc4
+brew trust --cask kpalang/tap/<cask>
 ```
 
-## How updates happen
+## Updates
 
-A [scheduled GitHub Actions workflow](.github/workflows/update-cask.yml) runs
-daily. It fetches the latest stable release of `open-eid/DigiDoc4-Client`,
-verifies the macOS artifact, computes its SHA-256, and updates
-[`Casks/qdigidoc4.rb`](Casks/qdigidoc4.rb) in place. The updated cask is committed,
-audited with `brew audit`, and pushed to `master` only if the audit passes.
-Every push is also audited by [CI](.github/workflows/ci.yml).
-
-The updater can also be run manually:
-- from the repository: *Actions → Update cask → Run workflow*
-- locally: `./scripts/update-cask.sh`
+Casks are updated automatically by a [daily workflow](.github/workflows/update-cask.yml)
+that tracks upstream releases, verifies artifacts, and pushes only after
+`brew audit` passes. CI audits all casks on every push. For details, see the
+cask or workflow you're interested in.
